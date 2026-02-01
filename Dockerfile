@@ -1,9 +1,8 @@
 # hadolint ignore=DL3007
+
+
 FROM archlinux:latest
-
-WORKDIR /app
-
-COPY . .
+ARG UID=1000
 
 RUN set -eux; \
   pacman -Syy --noconfirm \
@@ -13,4 +12,5 @@ RUN set -eux; \
   git \
   python-crcmod
 
-RUN git submodule update --init --recursive
+RUN useradd -u $UID  -U user
+USER user

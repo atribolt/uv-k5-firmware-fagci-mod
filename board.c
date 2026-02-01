@@ -43,6 +43,9 @@
 #if defined(ENABLE_OVERLAY)
 #include "sram-overlay.h"
 #endif
+#ifdef ENABLE_SOFT_SQUELTECH
+#include "helper/measurements.h"
+#endif
 
 static const uint32_t gDefaultFrequencyTable[5] = {
 	14502500,
@@ -524,7 +527,12 @@ void BOARD_EEPROM_Init(void)
 	// 0E70..0E77
 	EEPROM_ReadBuffer(0x0E70, Data, 8);
 	gEeprom.CHAN_1_CALL      = IS_MR_CHANNEL(Data[0]) ? Data[0] : MR_CHANNEL_FIRST;
+
+#ifdef ENABLE_SOFT_SQUELTECH
+	gEeprom.SQUELCH_LEVEL    = ((Data[1] < DBm_2_SQL(SOFT_RSSI_MIN)) || (Data[1] > DBm_2_SQL(SOFT_RSSI_MAX))) ? DBm_2_SQL(-75) : Data[1];
+#else
 	gEeprom.SQUELCH_LEVEL    = (Data[1] < 10) ? Data[1] : 4;
+#endif
 	gEeprom.TX_TIMEOUT_TIMER = (Data[2] < 11) ? Data[2] : 2;
 	gEeprom.NOAA_AUTO_SCAN   = (Data[3] <  2) ? Data[3] : true;
 	gEeprom.KEY_LOCK         = (Data[4] <  2) ? Data[4] : false;

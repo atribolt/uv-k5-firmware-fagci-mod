@@ -1,3 +1,12 @@
 #!/bin/sh
-docker build -t uvk5 .
-docker run -v "$(pwd)/compiled-firmware:/app/compiled-firmware" uvk5 /bin/bash -c "cd /app && make && cp firmware* compiled-firmware/"
+
+SRC=$(realpath "$(dirname $0)")
+DOCKER_DIR="$SRC/docker"
+
+mkdir -p "$DOCKER_DIR"
+
+pushd "$DOCKER_DIR"
+docker build --build-arg UID=$(id -u) -t uvk5 -f "$SRC/Dockerfile" .
+popd
+
+docker run -v "${PWD}:${PWD}" -w "${PWD}" uvk5 /bin/bash -c "make clean && make && cp firmware* compiled-firmware/"
