@@ -369,6 +369,18 @@ void RADIO_ConfigureSquelchAndOutputPower(VFO_Info_t *pInfo) {
     Base = 0x1E00;
   }
 
+#ifdef ENABLE_SOFT_SQUELTECH
+  (void)Base;
+  uint8_t SQLL = gEeprom.SQUELCH_LEVEL;
+  pInfo->SquelchOpenRSSIThresh = SQLL;
+  pInfo->SquelchCloseRSSIThresh = DBm_2_SQL(SQL_2_DBm(SQLL) - 5); // гистерезис 5 dBm
+
+  // Не используем порог по этим параметрам
+  pInfo->SquelchOpenNoiseThresh = 0x7F;
+  pInfo->SquelchCloseNoiseThresh = 0x7F;
+  pInfo->SquelchCloseGlitchThresh = 0xFF;
+  pInfo->SquelchOpenGlitchThresh = 0xFF;
+#else
   if (gEeprom.SQUELCH_LEVEL == 0) {
     pInfo->SquelchOpenRSSIThresh = 0x00;
     pInfo->SquelchOpenNoiseThresh = 0x7F;
@@ -392,6 +404,7 @@ void RADIO_ConfigureSquelchAndOutputPower(VFO_Info_t *pInfo) {
       pInfo->SquelchCloseNoiseThresh = 0x7F;
     }
   }
+#endif
 
   Band = FREQUENCY_GetBand(pInfo->pTX->Frequency);
   EEPROM_ReadBuffer(0x1ED0 + (Band * 0x10) + (pInfo->OUTPUT_POWER * 3), Txp, 3);

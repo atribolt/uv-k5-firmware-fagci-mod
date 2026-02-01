@@ -97,6 +97,9 @@ enum CHANNEL_DisplayMode_t {
     MDF_NAME_FREQ,
 };
 
+#define SOFT_RSSI_MIN -150
+#define SOFT_RSSI_MAX -60
+
 typedef enum CHANNEL_DisplayMode_t CHANNEL_DisplayMode_t;
 
 typedef struct {

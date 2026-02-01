@@ -38,6 +38,9 @@
 #include "ui/inputbox.h"
 #include "ui/menu.h"
 #include "ui/ui.h"
+#ifdef ENABLE_SOFT_SQUELTECH
+#include "helper/measurements.h"
+#endif
 
 void MENU_StartCssScan(int8_t Direction) {
   gCssScanMode = CSS_SCAN_MODE_SCANNING;
@@ -56,8 +59,14 @@ void MENU_StopCssScan(void) {
 int MENU_GetLimits(uint8_t Cursor, uint8_t *pMin, uint8_t *pMax) {
   switch (Cursor) {
   case MENU_SQL:
+
+#ifdef ENABLE_SOFT_SQUELTECH
+    *pMin = DBm_2_SQL(SOFT_RSSI_MIN);
+    *pMax = DBm_2_SQL(SOFT_RSSI_MAX);
+#else
     *pMin = 0;
     *pMax = 9;
+#endif
     break;
   case MENU_STEP:
     *pMin = 0;

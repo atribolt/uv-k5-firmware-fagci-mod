@@ -15,5 +15,8 @@ uint8_t DBm2S(int dbm);
 int Rssi2DBm(uint16_t rssi);
 int Mid(uint16_t *array, uint8_t n);
 
+#define DBm_2_SQL(dbm) (uint8_t)(((dbm) + 160) * 2)
+#define SQL_2_DBm(sql) ((sql) / 2.f - 160.f)
+
 #endif /* end of include guard: MEASUREMENTS_H */
 

@@ -224,6 +224,14 @@ void UI_DisplayMenu(void) {
 
   switch (gMenuCursor) {
   case MENU_SQL:
+#ifdef ENABLE_SOFT_SQUELTECH
+    sprintf(String, "%d.%ddBm", 
+      (int)(SQL_2_DBm(gSubMenuSelection)), 
+      (int)(SQL_2_DBm(gSubMenuSelection) * -10) % 10
+    );
+    break;
+#endif
+
   case MENU_MIC:
     sprintf(String, "%d", gSubMenuSelection);
     break;

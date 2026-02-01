@@ -6,13 +6,14 @@ ENABLE_FMRADIO := 1
 ENABLE_OVERLAY := 0
 ENABLE_SPECTRUM := 1
 ENABLE_SWD := 0
-ENABLE_TX1750 := 1
+ENABLE_TX1750 := 0
 ENABLE_UART := 1
 ENABLE_NOSCANTIMEOUT := 1
 ENABLE_KEEPNAMEONSAVE := 1
 ENABLE_ALL_REGISTERS := 0
 ENABLE_FASTER_CHANNEL_SCAN := 1
 ENABLE_UART_CAT := 1
+ENABLE_SOFT_SQUELTECH := 1
 
 SPECTRUM_AUTOMATIC_SQUELCH := 1
 SPECTRUM_EXTRA_VALUES := 1
@@ -135,7 +136,7 @@ ASFLAGS = -c -mcpu=cortex-m0
 ifeq ($(ENABLE_OVERLAY),1)
 ASFLAGS += -DENABLE_OVERLAY
 endif
-CFLAGS = -Os -Wall -Werror -mcpu=cortex-m0 -fno-builtin -fshort-enums -fno-delete-null-pointer-checks -std=c11 -MMD
+CFLAGS = -Os -Wall -flto -Werror -mcpu=cortex-m0 -fno-builtin -fshort-enums -fno-delete-null-pointer-checks -std=c11 -MMD
 CFLAGS += -DPRINTF_INCLUDE_CONFIG_H
 CFLAGS += -DGIT_HASH=\"$(GIT_HASH)\"
 ifeq ($(ENABLE_AIRCOPY),1)
@@ -162,7 +163,7 @@ endif
 ifeq ($(ENABLE_UART),1)
 CFLAGS += -DENABLE_UART
 endif
-LDFLAGS = -mcpu=cortex-m0 -nostartfiles -Wl,-T,firmware.ld
+LDFLAGS = -mcpu=cortex-m0 -Wl,--print-memory-usage -nostartfiles -Wl,-T,firmware.ld -flto
 ifeq ($(ENABLE_NOSCANTIMEOUT),1)
 CFLAGS += -DENABLE_NOSCANTIMEOUT
 endif
@@ -183,6 +184,9 @@ CFLAGS += -DSPECTRUM_AUTOMATIC_SQUELCH
 endif
 ifeq ($(SPECTRUM_EXTRA_VALUES),1)
 CFLAGS += -DSPECTRUM_EXTRA_VALUES
+endif
+ifeq ($(ENABLE_SOFT_SQUELTECH),1)
+CFLAGS += -DENABLE_SOFT_SQUELTECH
 endif
 
 ifeq ($(DEBUG),1)
